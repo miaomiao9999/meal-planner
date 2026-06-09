@@ -1,0 +1,15 @@
+{
+  "name": "减脂食谱",
+  "short_name": "减脂食谱",
+  "description": "生活化减脂餐食规划 · 冰箱匹配 · 每日推荐 · 采购清单",
+  "start_url": "./meal-planner.html",
+  "display": "standalone",
+  "background_color": "#f5faf7",
+  "theme_color": "#4caf84",
+  "orientation": "portrait",
+  "icons": [{
+    "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥗</text></svg>",
+    "sizes": "100x100",
+    "type": "image/svg+xml"
+  }]
+}

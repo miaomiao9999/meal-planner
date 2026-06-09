@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4caf84">
+<link rel="manifest" href="./manifest.json">
+<title>减脂食谱</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5faf7;
+  color: #444;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-bottom: 70px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ── Header ── */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #f5faf7;
+  padding: 16px 20px 10px;
+  text-align: center;
+}
+.header h1 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #3da06d;
+  letter-spacing: 2px;
+}
+
+/* ── Bottom Tabs ── */
+.tabs {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  z-index: 20;
+  display: flex;
+  background: #fff;
+  border-top: 1px solid #e2eee4;
+  padding: 6px 0 env(safe-area-inset-bottom, 6px);
+}
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  font-size: 11px;
+  color: #bbb;
+  cursor: pointer;
+  transition: color 0.2s;
+  border: none;
+  background: none;
+}
+.tab .icon { font-size: 20px; }
+.tab.active { color: #4caf84; }
+
+/* ── Pages ── */
+.page { display: none; padding: 8px 16px 24px; }
+.page.visible { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.card-header {
+  font-size: 13px;
+  font-weight: 600;
+  color: #7a9e85;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ── Fridge Page ── */
+.fridge-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1px solid #c8ddd0;
+  background: #f8fbf9;
+  color: #444;
+  font-size: 13px;
+  outline: none;
+}
+.input:focus { border-color: #4caf84; }
+.input::placeholder { color: #bbb; }
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: #4caf84; color: #fff; }
+.btn-primary:hover { background: #3da06d; }
+.btn-outline { background: transparent; border: 1px solid #4caf84; color: #4caf84; }
+.btn-outline:hover { background: #4caf8415; }
+.btn-sm { padding: 6px 14px; font-size: 12px; border-radius: 16px; }
+.btn-xs { padding: 3px 10px; font-size: 11px; border-radius: 12px; }
+
+.tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; max-height: 280px; overflow-y: auto; padding: 2px; align-content: flex-start; }
+.tags-row::-webkit-scrollbar { width: 4px; }
+.tags-row::-webkit-scrollbar-thumb { background: #c8ddd0; border-radius: 2px; }
+.tag {
+  padding: 6px 14px;
+  border-radius: 18px;
+  font-size: 13px;
+  background: #eaf3ec;
+  color: #6a9e7a;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1.4;
+}
+.tag.active { background: #4caf8420; border-color: #4caf84; color: #3da06d; }
+.tag.removable { padding-right: 6px; }
+.tag .tag-x { margin-left: 6px; opacity: 0.4; font-size: 16px; line-height: 1; vertical-align: -1px; }
+
+.match-list { list-style: none; }
+.match-item {
+  padding: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border-left: 3px solid transparent;
+  margin-bottom: 6px;
+}
+.match-item:hover { background: #f5faf7; }
+.match-item .name { font-size: 14px; font-weight: 500; color: #444; }
+.match-item .meta {
+  font-size: 11px; color: #8aad95; margin-top: 2px;
+  display: flex; gap: 12px; flex-wrap: wrap;
+}
+.match-item .match-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #4caf8425;
+  color: #3da06d;
+}
+
+/* ── Recipe Detail Modal ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 30;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+
+.modal {
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px 20px 32px;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.overlay.show .modal { transform: translateY(0); }
+.modal-handle {
+  width: 40px; height: 4px;
+  background: #d5eade; border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.modal h2 { font-size: 18px; color: #333; margin-bottom: 4px; }
+.modal .recipe-stats {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  margin: 12px 0 16px;
+  font-size: 12px; color: #8aad95;
+}
+.modal .recipe-stats span { background: #f5faf7; padding: 4px 10px; border-radius: 12px; }
+.modal h4 { font-size: 13px; color: #7a9e85; margin: 16px 0 6px; letter-spacing: 1px; }
+.modal .ingredient-list, .modal .step-list { font-size: 13px; color: #555; line-height: 1.8; }
+.modal .step-list { padding-left: 20px; }
+.modal .step-list li { margin-bottom: 6px; }
+
+.btn-close-modal {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 24px;
+  border: 1px solid #c8ddd0;
+  background: transparent;
+  color: #6a9e7a;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-close-modal:hover { background: #f5faf7; }
+
+/* ── Recommend Page ── */
+.meal-slot { margin-bottom: 12px; }
+.meal-slot-header {
+  font-size: 12px; color: #8aad95; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.meal-slot-header .meal-icon { font-size: 16px; }
+.recipe-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.recipe-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.recipe-card .info { flex:1; }
+.recipe-card .name { font-size: 14px; font-weight: 500; color: #444; }
+.recipe-card .sub { font-size: 11px; color: #8aad95; margin-top: 2px; }
+.recipe-card .cal { font-size: 13px; font-weight: 600; color: #3da06d; }
+.btn-swap {
+  background: transparent; border: 1px solid #c8ddd0;
+  color: #8aad95; padding: 4px 12px; border-radius: 14px;
+  font-size: 11px; cursor: pointer; transition: all 0.2s;
+}
+.btn-swap:hover { border-color: #4caf84; color: #4caf84; }
+
+.daily-total {
+  text-align: center; font-size: 13px; color: #7a9e85;
+  padding: 10px; margin-bottom: 8px;
+}
+.daily-total strong { color: #3da06d; font-size: 16px; }
+
+/* ── Recipe Library Page ── */
+.search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.filter-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+.filter-scroll::-webkit-scrollbar { display: none; }
+
+.recipe-library-list { list-style: none; }
+.recipe-library-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.recipe-library-item:hover { background: #fff; }
+.recipe-library-item .name { font-size: 14px; font-weight: 500; color: #444; }
+.recipe-library-item .extra { font-size: 11px; color: #bbb; }
+.recipe-library-item .fav { font-size: 16px; cursor: pointer; padding: 4px; transition: transform 0.2s; }
+.recipe-library-item .fav:active { transform: scale(1.3); }
+
+/* ── Shopping List Page ── */
+.shop-category { margin-bottom: 14px; }
+.shop-cat-title {
+  font-size: 11px; color: #8aad95; letter-spacing: 1px;
+  margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #e2eee4;
+}
+.shop-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 8px; border-radius: 8px; transition: background 0.15s;
+}
+.shop-item:hover { background: #fff; }
+.shop-item.done .shop-name { text-decoration: line-through; color: #bbb; }
+.shop-check {
+  width: 20px; height: 20px;
+  border: 2px solid #c8ddd0; border-radius: 50%;
+  flex-shrink: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: transparent; transition: all 0.2s;
+}
+.shop-item.done .shop-check { border-color: #4caf84; background: #4caf8420; color: #4caf84; }
+.shop-name { flex:1; font-size:13px; color:#555; }
+.shop-amount { font-size:11px; color:#bbb; }
+.shop-del { font-size:14px; color:#ccc; cursor:pointer; padding:2px 6px; background:none; border:none; }
+.shop-del:hover { color:#e8503a; }
+
+.manual-add-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.manual-add-row .input { flex:2; }
+.manual-add-row .input-small { flex:1; max-width:80px; }
+
+.empty-hint { text-align:center; font-size:12px; color:#bbb; padding:24px 0; }
+
+/* ── Responsive ── */
+@media (min-width: 600px) {
+  body { max-width: 500px; margin: 0 auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="header"><h1>减脂食谱</h1></div>
+
+<!-- ═══════════ Fridge Page ═══════════ -->
+<div class="page visible" id="page-fridge">
+  <div class="card">
+    <div class="card-header">冰箱食材</div>
+    <div class="fridge-input-row">
+      <input class="input" id="fridgeInput" placeholder="输入食材，如：鸡胸肉" maxlength="20"
+        onkeydown="if(event.key==='Enter')addFridgeItem()">
+      <button class="btn btn-primary" onclick="addFridgeItem()">添加</button>
+    </div>
+    <div class="tags-row" id="fridgeTags"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+      <button class="btn btn-outline btn-sm" onclick="clearFridge()">清空冰箱</button>
+      <button class="btn btn-primary btn-sm" onclick="matchRecipes()" id="btnMatch">匹配菜谱</button>
+    </div>
+  </div>
+
+  <div class="card" id="matchCard" style="display:none;">
+    <div class="card-header">
+      匹配结果
+      <span style="font-size:11px;font-weight:400;color:#8aad95;" id="matchCount"></span>
+    </div>
+    <div class="tags-row" id="matchFilters"></div>
+    <ul class="match-list" id="matchList"></ul>
+  </div>
+</div>
+
+<!-- ═══════════ Recommend Page ═══════════ -->
+<div class="page" id="page-recommend">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <span class="daily-total" id="dailyTotal" style="margin:0;"></span>
+    <button class="btn btn-outline btn-sm" onclick="refreshAll()">🔄 换全天</button>
+  </div>
+  <div class="card" style="padding:10px 14px;margin-bottom:12px;text-align:center;font-size:12px;color:#8aad95;">
+    <span>🎯 减脂目标：1500-1600大卡 · 蛋白 120-140g · 碳水 150-170g</span>
+  </div>
+  <div id="mealSlots"></div>
+  <div class="daily-total" id="macroSummary" style="margin-top:8px;"></div>
+</div>
+
+<!-- ═══════════ Recipe Library Page ═══════════ -->
+<div class="page" id="page-library">
+  <div class="search-row">
+    <input class="input" id="libSearch" placeholder="搜索菜名、食材..." oninput="renderLibrary()">
+  </div>
+  <div class="filter-scroll" id="libFilters"></div>
+  <ul class="recipe-library-list" id="libList"></ul>
+</div>
+
+<!-- ═══════════ Shopping List Page ═══════════ -->
+<div class="page" id="page-shopping">
+  <div class="card">
+    <div class="manual-add-row">
+      <input class="input" id="shopNameInput" placeholder="食材名" maxlength="20">
+      <input class="input input-small" id="shopAmtInput" placeholder="数量" maxlength="10">
+      <button class="btn btn-primary btn-sm" onclick="addShopItem()">+</button>
+    </div>
+  </div>
+  <div id="shopList"></div>
+  <button class="btn btn-outline btn-sm" style="width:100%;margin-top:8px;"
+    onclick="clearBought()">清除已购</button>
+</div>
+
+<!-- ═══════════ Bottom Tabs ═══════════ -->
+<div class="tabs">
+  <button class="tab active" data-page="fridge" onclick="switchTab('fridge')">
+    <span class="icon">🧊</span>冰箱
+  </button>
+  <button class="tab" data-page="recommend" onclick="switchTab('recommend')">
+    <span class="icon">📋</span>推荐
+  </button>
+  <button class="tab" data-page="library" onclick="switchTab('library')">
+    <span class="icon">📖</span>菜谱
+  </button>
+  <button class="tab" data-page="shopping" onclick="switchTab('shopping')">
+    <span class="icon">🛒</span>采购
+  </button>
+</div>
+
+<!-- ═══════════ Recipe Detail Modal ═══════════ -->
+<div class="overlay" id="recipeOverlay" onclick="if(event.target===this)closeRecipe()">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="recipeContent"></div>
+    <button class="btn-close-modal" onclick="closeRecipe()">关闭</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// RECIPE DATABASE — 60 道减脂菜谱
+// ═══════════════════════════════════════════
+const RECIPES = [
+  // ── 中式 (20) ──
+  { id:'c01', name:'番茄蛋汤', cuisine:'中式', mealType:'any', calories:120, protein:8, carbs:10, fat:5, cookTime:15, difficulty:'easy', ingredients:[{n:'番茄',a:'2个',c:'蔬菜'},{n:'鸡蛋',a:'2个',c:'蛋白'},{n:'葱',a:'少许',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['番茄切块，鸡蛋打散','锅中加水烧开，放入番茄煮3分钟','淋入蛋液搅成蛋花','加盐和葱花即可'], tags:['低卡','快手'] },
+  { id:'c02', name:'凉拌黄瓜鸡丝', cuisine:'中式', mealType:'any', calories:180, protein:22, carbs:6, fat:7, cookTime:20, difficulty:'easy', ingredients:[{n:'鸡胸肉',a:'150g',c:'蛋白'},{n:'黄瓜',a:'1根',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'生抽',a:'1勺',c:'调料'},{n:'醋',a:'1勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'}], steps:['鸡胸肉煮熟撕成丝','黄瓜切丝','蒜切末','混合加入调料拌匀'], tags:['高蛋白','快手'] },
+  { id:'c03', name:'蒜蓉西兰花', cuisine:'中式', mealType:'any', calories:90, protein:6, carbs:12, fat:3, cookTime:10, difficulty:'easy', ingredients:[{n:'西兰花',a:'300g',c:'蔬菜'},{n:'蒜',a:'3瓣',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['西兰花掰小朵焯水1分钟捞出','蒜切末','锅中少许油爆香蒜末','放入西兰花翻炒，加盐调味'], tags:['低卡','快手','高纤维'] },
+  { id:'c04', name:'菌菇豆腐汤', cuisine:'中式', mealType:'any', calories:130, protein:10, carbs:14, fat:4, cookTime:20, difficulty:'easy', ingredients:[{n:'嫩豆腐',a:'200g',c:'蛋白'},{n:'香菇',a:'5朵',c:'蔬菜'},{n:'金针菇',a:'100g',c:'蔬菜'},{n:'姜',a:'2片',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['豆腐切块，香菇切片，金针菇去根','锅中加水放入姜片和香菇煮5分钟','加入豆腐和金针菇再煮3分钟','加盐调味'], tags:['低卡','素食'] },
+  { id:'c05', name:'虾仁滑蛋', cuisine:'中式', mealType:'any', calories:220, protein:28, carbs:4, fat:10, cookTime:15, difficulty:'easy', ingredients:[{n:'虾仁',a:'150g',c:'蛋白'},{n:'鸡蛋',a:'3个',c:'蛋白'},{n:'葱',a:'少许',c:'调料'},{n:'料酒',a:'1勺',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['虾仁用料酒和盐腌10分钟','鸡蛋打散加少许盐','锅中少油滑炒虾仁至变色','倒入蛋液，小火推至半凝固即可'], tags:['高蛋白','快手'] },
+  { id:'c06', name:'白灼菜心', cuisine:'中式', mealType:'any', calories:70, protein:4, carbs:10, fat:2, cookTime:10, difficulty:'easy', ingredients:[{n:'菜心',a:'300g',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'生抽',a:'1勺',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['菜心洗净，开水焯烫1分钟捞出摆盘','蒜切末撒在菜心上','淋生抽，浇少许热油即可'], tags:['低卡','快手','高纤维'] },
+  { id:'c07', name:'清蒸鲈鱼', cuisine:'中式', mealType:'lunch', calories:250, protein:35, carbs:2, fat:11, cookTime:25, difficulty:'medium', ingredients:[{n:'鲈鱼',a:'1条(约400g)',c:'蛋白'},{n:'姜',a:'5片',c:'调料'},{n:'葱',a:'2根',c:'调料'},{n:'蒸鱼豉油',a:'2勺',c:'调料'},{n:'料酒',a:'1勺',c:'调料'}], steps:['鱼洗净划刀，抹料酒，塞姜片','水开后上锅蒸8分钟','倒掉蒸出的水','铺上葱丝，淋蒸鱼豉油，浇少许热油'], tags:['高蛋白','低脂'] },
+  { id:'c08', name:'醋溜白菜', cuisine:'中式', mealType:'any', calories:85, protein:3, carbs:14, fat:2, cookTime:10, difficulty:'easy', ingredients:[{n:'大白菜',a:'400g',c:'蔬菜'},{n:'干辣椒',a:'2个',c:'调料'},{n:'醋',a:'2勺',c:'调料'},{n:'生抽',a:'1勺',c:'调料'},{n:'蒜',a:'2瓣',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['白菜斜切成片','锅中少油爆香蒜和干辣椒','放入白菜大火翻炒至软','加醋和生抽快速翻炒出锅'], tags:['低卡','快手'] },
+  { id:'c09', name:'芹菜炒牛肉', cuisine:'中式', mealType:'any', calories:260, protein:28, carbs:8, fat:13, cookTime:15, difficulty:'easy', ingredients:[{n:'牛里脊',a:'150g',c:'蛋白'},{n:'芹菜',a:'200g',c:'蔬菜'},{n:'姜',a:'2片',c:'调料'},{n:'生抽',a:'1勺',c:'调料'},{n:'料酒',a:'1勺',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['牛肉逆纹切片，用料酒生抽腌10分钟','芹菜切段','锅中少油大火滑炒牛肉至变色盛出','余油炒芹菜至断生，倒回牛肉翻炒均匀'], tags:['高蛋白','低脂'] },
+  { id:'c10', name:'木耳炒鸡蛋', cuisine:'中式', mealType:'any', calories:180, protein:12, carbs:14, fat:9, cookTime:12, difficulty:'easy', ingredients:[{n:'干木耳',a:'20g(泡发)',c:'蔬菜'},{n:'鸡蛋',a:'3个',c:'蛋白'},{n:'葱',a:'少许',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['木耳提前泡发撕小朵','鸡蛋打散加盐','锅中少油炒熟鸡蛋盛出','余油炒木耳2分钟，倒回鸡蛋翻炒'], tags:['快手','高纤维'] },
+  { id:'c11', name:'蒜蓉蒸茄子', cuisine:'中式', mealType:'any', calories:100, protein:4, carbs:16, fat:3, cookTime:20, difficulty:'easy', ingredients:[{n:'茄子',a:'2根',c:'蔬菜'},{n:'蒜',a:'4瓣',c:'调料'},{n:'生抽',a:'1勺',c:'调料'},{n:'醋',a:'1勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'}], steps:['茄子切条摆盘，水开后蒸10分钟','蒜切末，加生抽、醋、芝麻油调成汁','蒸好的茄子淋上酱汁即可'], tags:['低卡','素食'] },
+  { id:'c12', name:'菠菜拌粉丝', cuisine:'中式', mealType:'any', calories:140, protein:5, carbs:22, fat:3, cookTime:15, difficulty:'easy', ingredients:[{n:'菠菜',a:'300g',c:'蔬菜'},{n:'粉丝',a:'50g',c:'主食'},{n:'蒜',a:'2瓣',c:'调料'},{n:'生抽',a:'1勺',c:'调料'},{n:'醋',a:'1勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'}], steps:['粉丝用温水泡软','菠菜焯水30秒捞出过凉','蒜切末','粉丝、菠菜混合加调料拌匀'], tags:['素食','高纤维'] },
+  { id:'c13', name:'苦瓜炒蛋', cuisine:'中式', mealType:'any', calories:150, protein:10, carbs:8, fat:8, cookTime:12, difficulty:'easy', ingredients:[{n:'苦瓜',a:'1根',c:'蔬菜'},{n:'鸡蛋',a:'3个',c:'蛋白'},{n:'盐',a:'适量',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['苦瓜对半切开去瓤切薄片，盐腌10分钟挤去苦水','鸡蛋打散','锅中少油炒熟苦瓜','倒入蛋液一起翻炒至凝固'], tags:['低卡','快手'] },
+  { id:'c14', name:'番茄炒菜花', cuisine:'中式', mealType:'any', calories:110, protein:6, carbs:16, fat:3, cookTime:12, difficulty:'easy', ingredients:[{n:'菜花',a:'300g',c:'蔬菜'},{n:'番茄',a:'2个',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['菜花掰小朵焯水1分钟','番茄切块','锅中少油炒软番茄出汁','加入菜花翻炒，加盐调味'], tags:['低卡','素食'] },
+  { id:'c15', name:'紫菜蛋花汤', cuisine:'中式', mealType:'any', calories:80, protein:7, carbs:6, fat:3, cookTime:8, difficulty:'easy', ingredients:[{n:'紫菜',a:'5g',c:'蔬菜'},{n:'鸡蛋',a:'2个',c:'蛋白'},{n:'葱',a:'少许',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'芝麻油',a:'几滴',c:'调料'}], steps:['紫菜撕碎放入碗中','锅中水烧开','淋入打散的蛋液搅成蛋花','倒入紫菜碗中，加盐、香油、葱花'], tags:['低卡','快手'] },
+  { id:'c16', name:'青椒炒鸡胸', cuisine:'中式', mealType:'any', calories:220, protein:32, carbs:8, fat:6, cookTime:15, difficulty:'easy', ingredients:[{n:'鸡胸肉',a:'200g',c:'蛋白'},{n:'青椒',a:'2个',c:'蔬菜'},{n:'生抽',a:'1勺',c:'调料'},{n:'料酒',a:'1勺',c:'调料'},{n:'姜',a:'2片',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['鸡胸肉切丝用料酒生抽腌10分钟','青椒切丝','锅中少油滑炒鸡丝至变色','加入青椒翻炒至断生'], tags:['高蛋白','低脂'] },
+  { id:'c17', name:'凉拌海带丝', cuisine:'中式', mealType:'any', calories:60, protein:2, carbs:10, fat:1, cookTime:10, difficulty:'easy', ingredients:[{n:'海带丝',a:'200g',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'醋',a:'1勺',c:'调料'},{n:'生抽',a:'1勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'}], steps:['海带丝洗净焯水2分钟捞出过凉','蒜切末','加入所有调料拌匀'], tags:['低卡','高纤维','快手'] },
+  { id:'c18', name:'香菇青菜', cuisine:'中式', mealType:'any', calories:80, protein:4, carbs:10, fat:3, cookTime:10, difficulty:'easy', ingredients:[{n:'上海青',a:'300g',c:'蔬菜'},{n:'香菇',a:'6朵',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'蚝油',a:'1勺',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['上海青对半切开，香菇切片','锅中少油爆香蒜末','放入香菇炒软','加入上海青翻炒至熟，加蚝油调味'], tags:['低卡','素食','快手'] },
+  { id:'c19', name:'冬瓜虾仁汤', cuisine:'中式', mealType:'any', calories:100, protein:14, carbs:6, fat:2, cookTime:20, difficulty:'easy', ingredients:[{n:'冬瓜',a:'300g',c:'蔬菜'},{n:'虾仁',a:'100g',c:'蛋白'},{n:'姜',a:'2片',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'葱',a:'少许',c:'调料'}], steps:['冬瓜去皮切片','锅中加水放入姜片和冬瓜煮8分钟','加入虾仁煮至变红','加盐和葱花'], tags:['低卡','高蛋白','快手'] },
+  { id:'c20', name:'山药炒木耳', cuisine:'中式', mealType:'any', calories:140, protein:4, carbs:24, fat:3, cookTime:12, difficulty:'easy', ingredients:[{n:'山药',a:'200g',c:'蔬菜'},{n:'干木耳',a:'10g(泡发)',c:'蔬菜'},{n:'胡萝卜',a:'半根',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['山药去皮切片泡水防氧化','木耳泡发撕小朵，胡萝卜切片','锅中少油爆香蒜末','全部食材下锅翻炒3分钟加盐'], tags:['素食','高纤维'] },
+
+  // ── 日式 (10) ──
+  { id:'j01', name:'味噌汤', cuisine:'日式', mealType:'any', calories:80, protein:5, carbs:8, fat:3, cookTime:15, difficulty:'easy', ingredients:[{n:'嫩豆腐',a:'150g',c:'蛋白'},{n:'海带',a:'5g',c:'蔬菜'},{n:'味噌',a:'1大勺',c:'调料'},{n:'葱',a:'少许',c:'调料'}], steps:['豆腐切小丁，海带泡发','锅中水烧开加入海带煮3分钟','加入豆腐丁','关火后溶入味噌，撒葱花'], tags:['低卡','快手'] },
+  { id:'j02', name:'纳豆饭', cuisine:'日式', mealType:'breakfast', calories:280, protein:16, carbs:42, fat:7, cookTime:5, difficulty:'easy', ingredients:[{n:'纳豆',a:'1盒',c:'蛋白'},{n:'米饭',a:'150g',c:'主食'},{n:'酱油',a:'少许',c:'调料'},{n:'葱',a:'少许',c:'调料'}], steps:['米饭加热','纳豆搅拌出丝','纳豆放在米饭上，淋少许酱油，撒葱花'], tags:['快手','高蛋白'] },
+  { id:'j03', name:'鲑鱼盐烧', cuisine:'日式', mealType:'lunch', calories:280, protein:30, carbs:0, fat:17, cookTime:20, difficulty:'easy', ingredients:[{n:'三文鱼',a:'150g',c:'蛋白'},{n:'盐',a:'适量',c:'调料'},{n:'柠檬',a:'1/4个',c:'调料'}], steps:['三文鱼两面撒盐腌制15分钟','平底锅不加油中小火煎','每面煎3-4分钟至金黄','挤柠檬汁'], tags:['高蛋白','低碳'] },
+  { id:'j04', name:'茶碗蒸', cuisine:'日式', mealType:'any', calories:120, protein:10, carbs:4, fat:6, cookTime:20, difficulty:'medium', ingredients:[{n:'鸡蛋',a:'2个',c:'蛋白'},{n:'虾仁',a:'3只',c:'蛋白'},{n:'香菇',a:'2朵',c:'蔬菜'},{n:'日式高汤(或水+少许酱油)',a:'200ml',c:'调料'}], steps:['鸡蛋打散加入高汤搅匀过滤','虾仁和香菇切片放入小碗','倒入蛋液','水开后小火蒸10-12分钟'], tags:['高蛋白','低卡'] },
+  { id:'j05', name:'日式凉拌豆腐', cuisine:'日式', mealType:'any', calories:110, protein:9, carbs:4, fat:6, cookTime:5, difficulty:'easy', ingredients:[{n:'嫩豆腐',a:'300g',c:'蛋白'},{n:'酱油',a:'1小勺',c:'调料'},{n:'姜',a:'少许',c:'调料'},{n:'葱',a:'少许',c:'调料'},{n:'木鱼花',a:'少许',c:'调料'}], steps:['豆腐扣入盘中','姜磨成泥放在豆腐上','淋少许酱油，撒葱花和木鱼花'], tags:['低卡','快手','素食'] },
+  { id:'j06', name:'荞麦面', cuisine:'日式', mealType:'lunch', calories:320, protein:14, carbs:52, fat:4, cookTime:15, difficulty:'easy', ingredients:[{n:'荞麦面',a:'100g(干)',c:'主食'},{n:'日式面汁',a:'3勺',c:'调料'},{n:'葱',a:'少许',c:'调料'},{n:'海苔',a:'少许',c:'调料'}], steps:['荞麦面按包装时间煮好','捞出过冰水沥干','面汁兑水稀释','面蘸面汁食用，撒葱花海苔'], tags:['低脂','快手'] },
+  { id:'j07', name:'照烧鸡胸', cuisine:'日式', mealType:'lunch', calories:290, protein:34, carbs:18, fat:7, cookTime:20, difficulty:'easy', ingredients:[{n:'鸡胸肉',a:'200g',c:'蛋白'},{n:'酱油',a:'2勺',c:'调料'},{n:'味醂(或料酒+少许糖)',a:'1勺',c:'调料'},{n:'姜',a:'2片',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['鸡胸肉用刀背拍松','酱油+味醂+姜调成照烧汁','锅中少油煎鸡胸两面各3分钟','倒入照烧汁收至浓稠'], tags:['高蛋白','低脂'] },
+  { id:'j08', name:'日式蔬菜煮', cuisine:'日式', mealType:'any', calories:120, protein:4, carbs:18, fat:3, cookTime:25, difficulty:'easy', ingredients:[{n:'白萝卜',a:'200g',c:'蔬菜'},{n:'胡萝卜',a:'1根',c:'蔬菜'},{n:'香菇',a:'4朵',c:'蔬菜'},{n:'日式高汤',a:'400ml',c:'调料'},{n:'酱油',a:'1勺',c:'调料'},{n:'味醂',a:'1勺',c:'调料'}], steps:['萝卜去皮切厚块','锅中加高汤和调味料','放入所有蔬菜','小火煮20分钟至萝卜透明'], tags:['低卡','素食','高纤维'] },
+  { id:'j09', name:'牛油果金枪鱼盖饭', cuisine:'日式', mealType:'lunch', calories:380, protein:28, carbs:36, fat:14, cookTime:10, difficulty:'easy', ingredients:[{n:'米饭',a:'150g',c:'主食'},{n:'牛油果',a:'半个',c:'蔬菜'},{n:'金枪鱼罐头(水浸)',a:'100g',c:'蛋白'},{n:'酱油',a:'1小勺',c:'调料'},{n:'芥末',a:'少许',c:'调料'}], steps:['牛油果切片','金枪鱼沥水','米饭放碗中','铺上金枪鱼和牛油果，淋酱油和芥末'], tags:['高蛋白','快手'] },
+  { id:'j10', name:'日式味噌烤茄子', cuisine:'日式', mealType:'any', calories:90, protein:3, carbs:14, fat:3, cookTime:20, difficulty:'easy', ingredients:[{n:'茄子',a:'2根',c:'蔬菜'},{n:'味噌',a:'1勺',c:'调料'},{n:'味醂',a:'1小勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'}], steps:['茄子对半切开，划菱形纹','味噌+味醂+芝麻油调成酱','酱抹在茄子表面','烤箱200°C烤15分钟或平底锅煎熟'], tags:['低卡','素食'] },
+
+  // ── 韩式 (8) ──
+  { id:'k01', name:'泡菜豆腐锅', cuisine:'韩式', mealType:'any', calories:180, protein:14, carbs:12, fat:8, cookTime:20, difficulty:'easy', ingredients:[{n:'韩式泡菜',a:'100g',c:'蔬菜'},{n:'嫩豆腐',a:'200g',c:'蛋白'},{n:'五花肉薄片(或瘦猪肉)',a:'50g',c:'蛋白'},{n:'大葱',a:'半根',c:'调料'},{n:'韩式辣椒酱',a:'1小勺',c:'调料'}], steps:['锅中少许油炒五花肉至变色','加入泡菜翻炒1分钟','加水烧开','放入豆腐块煮5分钟，加葱段和辣椒酱'], tags:['快手'] },
+  { id:'k02', name:'韩式拌饭（低油）', cuisine:'韩式', mealType:'lunch', calories:380, protein:20, carbs:50, fat:10, cookTime:25, difficulty:'medium', ingredients:[{n:'米饭',a:'150g',c:'主食'},{n:'菠菜',a:'100g',c:'蔬菜'},{n:'胡萝卜',a:'半根',c:'蔬菜'},{n:'豆芽',a:'100g',c:'蔬菜'},{n:'鸡蛋',a:'1个',c:'蛋白'},{n:'韩式辣椒酱',a:'1勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'}], steps:['菠菜焯水，胡萝卜切丝炒软，豆芽焯水','煎一个溏心蛋','米饭放碗中，蔬菜围边','放上蛋，加辣椒酱和芝麻油拌匀'], tags:['均衡'] },
+  { id:'k03', name:'韩式海带汤', cuisine:'韩式', mealType:'any', calories:80, protein:5, carbs:8, fat:2, cookTime:20, difficulty:'easy', ingredients:[{n:'干海带',a:'10g',c:'蔬菜'},{n:'牛肉末',a:'50g',c:'蛋白'},{n:'蒜',a:'2瓣',c:'调料'},{n:'酱油',a:'1小勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'}], steps:['海带泡发切段','锅中芝麻油炒牛肉末和蒜','加入海带翻炒','加水煮15分钟，加酱油调味'], tags:['低卡','高纤维'] },
+  { id:'k04', name:'韩式蒸蛋', cuisine:'韩式', mealType:'breakfast', calories:160, protein:14, carbs:4, fat:10, cookTime:15, difficulty:'easy', ingredients:[{n:'鸡蛋',a:'3个',c:'蛋白'},{n:'水',a:'150ml',c:'调料'},{n:'盐',a:'少许',c:'调料'},{n:'葱',a:'少许',c:'调料'}], steps:['鸡蛋打散加水加盐搅匀过滤','倒入小锅中','小火加热不停搅拌至半凝固','盖盖焖3分钟，撒葱花'], tags:['高蛋白','快手','早餐'] },
+  { id:'k05', name:'韩式豆芽汤', cuisine:'韩式', mealType:'any', calories:60, protein:4, carbs:8, fat:1, cookTime:15, difficulty:'easy', ingredients:[{n:'豆芽',a:'300g',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'葱',a:'少许',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['豆芽洗净','锅中加水烧开','放入蒜末和豆芽煮8分钟','加盐和葱花'], tags:['低卡','快手','素食'] },
+  { id:'k06', name:'韩式烤牛肉生菜卷', cuisine:'韩式', mealType:'lunch', calories:320, protein:30, carbs:14, fat:17, cookTime:20, difficulty:'medium', ingredients:[{n:'牛里脊薄片',a:'150g',c:'蛋白'},{n:'生菜',a:'10片',c:'蔬菜'},{n:'蒜',a:'3瓣',c:'调料'},{n:'酱油',a:'2勺',c:'调料'},{n:'芝麻油',a:'1勺',c:'调料'},{n:'韩式辣椒酱',a:'1小勺',c:'调料'}], steps:['牛肉用酱油、芝麻油、蒜末腌15分钟','平底锅大火快煎牛肉片','生菜洗净沥干','用生菜包牛肉和少许辣椒酱食用'], tags:['高蛋白','低碳'] },
+  { id:'k07', name:'韩式凉拌菠菜', cuisine:'韩式', mealType:'any', calories:70, protein:3, carbs:8, fat:3, cookTime:10, difficulty:'easy', ingredients:[{n:'菠菜',a:'300g',c:'蔬菜'},{n:'蒜',a:'1瓣',c:'调料'},{n:'酱油',a:'1小勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'},{n:'芝麻',a:'少许',c:'调料'}], steps:['菠菜焯水30秒捞出过凉挤干水分','蒜切末','所有调料与菠菜拌匀','撒芝麻'], tags:['低卡','快手','素食'] },
+  { id:'k08', name:'韩式辣炒年糕（低脂）', cuisine:'韩式', mealType:'any', calories:300, protein:6, carbs:58, fat:4, cookTime:20, difficulty:'easy', ingredients:[{n:'韩式年糕',a:'200g',c:'主食'},{n:'韩式辣椒酱',a:'1大勺',c:'调料'},{n:'辣椒粉',a:'1小勺',c:'调料'},{n:'鱼饼(可选)',a:'50g',c:'蛋白'},{n:'葱',a:'少许',c:'调料'}], steps:['年糕用水泡软','锅中加水、辣椒酱、辣椒粉煮开','放入年糕煮至软糯且汤汁浓稠','加入鱼饼和葱花'], tags:['素食'] },
+
+  // ── 西式 (15) ──
+  { id:'w01', name:'希腊酸奶水果碗', cuisine:'西式', mealType:'breakfast', calories:250, protein:18, carbs:32, fat:6, cookTime:5, difficulty:'easy', ingredients:[{n:'希腊酸奶',a:'200g',c:'蛋白'},{n:'香蕉',a:'1根',c:'蔬菜'},{n:'蓝莓',a:'50g',c:'蔬菜'},{n:'燕麦片',a:'20g',c:'主食'},{n:'蜂蜜',a:'1小勺',c:'调料'}], steps:['酸奶倒入碗中','香蕉切片，蓝莓洗净','放上水果和燕麦片','淋蜂蜜'], tags:['快手','高蛋白','早餐'] },
+  { id:'w02', name:'烤鸡胸沙拉', cuisine:'西式', mealType:'lunch', calories:320, protein:36, carbs:14, fat:14, cookTime:25, difficulty:'easy', ingredients:[{n:'鸡胸肉',a:'200g',c:'蛋白'},{n:'混合生菜',a:'150g',c:'蔬菜'},{n:'小番茄',a:'10个',c:'蔬菜'},{n:'橄榄油',a:'1勺',c:'调料'},{n:'黑胡椒',a:'适量',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'柠檬汁',a:'少许',c:'调料'}], steps:['鸡胸肉抹盐和黑胡椒，淋少许橄榄油','烤箱200°C烤20分钟或平底锅煎熟','生菜和小番茄铺底','鸡胸切片摆上，淋橄榄油和柠檬汁'], tags:['高蛋白','低碳'] },
+  { id:'w03', name:'地中海烤蔬菜', cuisine:'西式', mealType:'any', calories:180, protein:4, carbs:22, fat:9, cookTime:35, difficulty:'easy', ingredients:[{n:'彩椒',a:'2个',c:'蔬菜'},{n:'西葫芦',a:'1根',c:'蔬菜'},{n:'茄子',a:'1根',c:'蔬菜'},{n:'小番茄',a:'10个',c:'蔬菜'},{n:'橄榄油',a:'1勺',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'黑胡椒',a:'适量',c:'调料'},{n:'意大利香料',a:'少许',c:'调料'}], steps:['所有蔬菜切大块','撒上橄榄油、盐、胡椒和香料拌匀','烤箱200°C烤25-30分钟','中间翻一次'], tags:['素食','高纤维'] },
+  { id:'w04', name:'牛油果吐司', cuisine:'西式', mealType:'breakfast', calories:280, protein:10, carbs:28, fat:16, cookTime:8, difficulty:'easy', ingredients:[{n:'全麦面包',a:'2片',c:'主食'},{n:'牛油果',a:'半个',c:'蔬菜'},{n:'鸡蛋',a:'1个',c:'蛋白'},{n:'黑胡椒',a:'适量',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['面包烤至微脆','牛油果压成泥抹在面包上','煎一个溏心蛋放在上面','撒盐和黑胡椒'], tags:['快手','早餐'] },
+  { id:'w05', name:'番茄蔬菜浓汤', cuisine:'西式', mealType:'any', calories:120, protein:4, carbs:18, fat:4, cookTime:30, difficulty:'easy', ingredients:[{n:'番茄罐头(或新鲜番茄)',a:'400g',c:'蔬菜'},{n:'洋葱',a:'半个',c:'蔬菜'},{n:'胡萝卜',a:'1根',c:'蔬菜'},{n:'芹菜',a:'1根',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'橄榄油',a:'1小勺',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'黑胡椒',a:'适量',c:'调料'}], steps:['洋葱、胡萝卜、芹菜切小丁','锅中橄榄油炒软洋葱和蒜','加胡萝卜芹菜翻炒','倒入番茄和水煮20分钟，用搅拌棒打匀'], tags:['低卡','高纤维','素食'] },
+  { id:'w06', name:'意式香草烤鱼', cuisine:'西式', mealType:'lunch', calories:250, protein:32, carbs:2, fat:13, cookTime:25, difficulty:'easy', ingredients:[{n:'白鱼排(鳕鱼/鲈鱼等)',a:'200g',c:'蛋白'},{n:'柠檬',a:'半个',c:'调料'},{n:'橄榄油',a:'1勺',c:'调料'},{n:'迷迭香或百里香',a:'少许',c:'调料'},{n:'蒜',a:'2瓣',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['鱼排抹盐和橄榄油','放上蒜片和香草','烤箱200°C烤15-18分钟','挤柠檬汁'], tags:['高蛋白','低碳'] },
+  { id:'w07', name:'鹰嘴豆沙拉', cuisine:'西式', mealType:'any', calories:260, protein:12, carbs:36, fat:8, cookTime:10, difficulty:'easy', ingredients:[{n:'鹰嘴豆罐头',a:'200g',c:'蛋白'},{n:'黄瓜',a:'半根',c:'蔬菜'},{n:'小番茄',a:'10个',c:'蔬菜'},{n:'洋葱',a:'1/4个',c:'蔬菜'},{n:'橄榄油',a:'1勺',c:'调料'},{n:'柠檬汁',a:'1勺',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['鹰嘴豆沥水','黄瓜、小番茄、洋葱切丁','所有材料混合','加油、柠檬汁、盐拌匀'], tags:['素食','高纤维'] },
+  { id:'w08', name:'全麦意面配番茄酱', cuisine:'西式', mealType:'lunch', calories:350, protein:14, carbs:56, fat:8, cookTime:25, difficulty:'easy', ingredients:[{n:'全麦意面',a:'80g(干)',c:'主食'},{n:'番茄罐头',a:'200g',c:'蔬菜'},{n:'洋葱',a:'半个',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'橄榄油',a:'1勺',c:'调料'},{n:'意大利香料',a:'少许',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['意面按包装煮好沥水','锅中橄榄油炒洋葱和蒜','加番茄和香料煮10分钟成酱','意面拌入酱汁'], tags:['素食'] },
+  { id:'w09', name:'烤南瓜沙拉', cuisine:'西式', mealType:'any', calories:200, protein:5, carbs:28, fat:9, cookTime:30, difficulty:'easy', ingredients:[{n:'南瓜',a:'300g',c:'蔬菜'},{n:'混合生菜',a:'100g',c:'蔬菜'},{n:'菲达芝士(可选)',a:'20g',c:'蛋白'},{n:'橄榄油',a:'1勺',c:'调料'},{n:'黑胡椒',a:'适量',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['南瓜去皮切块，拌橄榄油和盐','烤箱200°C烤25分钟','生菜铺底，放上南瓜','撒芝士碎和黑胡椒'], tags:['素食','高纤维'] },
+  { id:'w10', name:'意式蔬菜汤', cuisine:'西式', mealType:'any', calories:100, protein:4, carbs:16, fat:2, cookTime:30, difficulty:'easy', ingredients:[{n:'西葫芦',a:'1根',c:'蔬菜'},{n:'胡萝卜',a:'1根',c:'蔬菜'},{n:'白芸豆罐头',a:'100g',c:'蛋白'},{n:'洋葱',a:'半个',c:'蔬菜'},{n:'番茄',a:'2个',c:'蔬菜'},{n:'蒜',a:'1瓣',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['所有蔬菜切丁','锅中少许油炒洋葱和蒜','加所有蔬菜翻炒','加水煮20分钟，加白芸豆再煮5分钟加盐'], tags:['低卡','素食','高纤维'] },
+  { id:'w11', name:'法式蒸青口', cuisine:'西式', mealType:'lunch', calories:280, protein:32, carbs:8, fat:12, cookTime:20, difficulty:'medium', ingredients:[{n:'青口',a:'500g',c:'蛋白'},{n:'白葡萄酒',a:'100ml',c:'调料'},{n:'洋葱',a:'半个',c:'蔬菜'},{n:'蒜',a:'3瓣',c:'调料'},{n:'黄油',a:'10g',c:'调料'},{n:'欧芹',a:'少许',c:'调料'}], steps:['青口洗净去须','锅中黄油炒洋葱蒜末','倒入白葡萄酒煮开','放入青口盖盖蒸5分钟至开口，撒欧芹'], tags:['高蛋白','低碳'] },
+  { id:'w12', name:'酸奶黄瓜酱沙拉', cuisine:'西式', mealType:'any', calories:100, protein:8, carbs:10, fat:3, cookTime:10, difficulty:'easy', ingredients:[{n:'希腊酸奶',a:'150g',c:'蛋白'},{n:'黄瓜',a:'1根',c:'蔬菜'},{n:'蒜',a:'1瓣',c:'调料'},{n:'柠檬汁',a:'1小勺',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['黄瓜切小丁','蒜压成泥','酸奶加蒜泥、柠檬汁、盐搅匀','拌入黄瓜丁'], tags:['低卡','快手'] },
+  { id:'w13', name:'西班牙冷汤', cuisine:'西式', mealType:'any', calories:90, protein:3, carbs:14, fat:3, cookTime:10, difficulty:'easy', ingredients:[{n:'番茄',a:'4个',c:'蔬菜'},{n:'黄瓜',a:'半根',c:'蔬菜'},{n:'彩椒',a:'1个',c:'蔬菜'},{n:'蒜',a:'1瓣',c:'调料'},{n:'橄榄油',a:'1勺',c:'调料'},{n:'醋',a:'1勺',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['所有蔬菜切块','放入搅拌机加调料打至顺滑','冷藏后食用更佳'], tags:['低卡','素食','快手'] },
+  { id:'w14', name:'烤苹果燕麦', cuisine:'西式', mealType:'breakfast', calories:300, protein:8, carbs:52, fat:7, cookTime:25, difficulty:'easy', ingredients:[{n:'燕麦片',a:'50g',c:'主食'},{n:'苹果',a:'1个',c:'蔬菜'},{n:'牛奶(或植物奶)',a:'200ml',c:'蛋白'},{n:'肉桂粉',a:'少许',c:'调料'},{n:'蜂蜜',a:'1小勺',c:'调料'}], steps:['苹果切薄片','燕麦和牛奶混合放烤碗','铺上苹果片','撒肉桂粉，烤箱180°C烤20分钟，淋蜂蜜'], tags:['早餐','高纤维'] },
+  { id:'w15', name:'意式烤蔬菜三明治', cuisine:'西式', mealType:'lunch', calories:340, protein:14, carbs:40, fat:14, cookTime:20, difficulty:'easy', ingredients:[{n:'全麦面包',a:'2片',c:'主食'},{n:'西葫芦',a:'半根',c:'蔬菜'},{n:'彩椒',a:'半个',c:'蔬菜'},{n:'茄子',a:'半根',c:'蔬菜'},{n:'芝士片(低脂)',a:'1片',c:'蛋白'},{n:'橄榄油',a:'少许',c:'调料'}], steps:['蔬菜切片煎或烤熟','面包烤脆','依次铺上蔬菜和芝士','压紧切半'], tags:['素食','均衡'] },
+
+  // ── 东南亚 (7) ──
+  { id:'s01', name:'越南春卷', cuisine:'东南亚', mealType:'any', calories:200, protein:14, carbs:24, fat:6, cookTime:20, difficulty:'medium', ingredients:[{n:'越南春卷皮',a:'6张',c:'主食'},{n:'虾仁',a:'100g',c:'蛋白'},{n:'米粉',a:'50g',c:'主食'},{n:'生菜',a:'6片',c:'蔬菜'},{n:'薄荷叶',a:'少许',c:'蔬菜'},{n:'豆芽',a:'50g',c:'蔬菜'},{n:'鱼露',a:'1勺',c:'调料'},{n:'柠檬汁',a:'1勺',c:'调料'}], steps:['虾仁煮熟，米粉泡软','春卷皮在温水中浸软铺平','依次放生菜、米粉、虾仁、豆芽、薄荷','卷紧，鱼露加柠檬汁做蘸料'], tags:['低脂','清爽'] },
+  { id:'s02', name:'泰式青柠蒸鱼', cuisine:'东南亚', mealType:'lunch', calories:230, protein:32, carbs:6, fat:8, cookTime:25, difficulty:'medium', ingredients:[{n:'鲈鱼',a:'1条(约400g)',c:'蛋白'},{n:'青柠',a:'2个',c:'调料'},{n:'蒜',a:'3瓣',c:'调料'},{n:'辣椒',a:'2个',c:'调料'},{n:'鱼露',a:'2勺',c:'调料'},{n:'香菜',a:'少许',c:'调料'}], steps:['鱼洗净划刀','青柠一个榨汁一个切片','蒜和辣椒切末与鱼露、青柠汁混合','酱汁淋鱼身上，铺青柠片，蒸10分钟，撒香菜'], tags:['高蛋白','低脂'] },
+  { id:'s03', name:'泰式酸辣虾汤（冬阴功）', cuisine:'东南亚', mealType:'any', calories:160, protein:20, carbs:8, fat:6, cookTime:20, difficulty:'medium', ingredients:[{n:'虾',a:'200g',c:'蛋白'},{n:'香菇',a:'6朵',c:'蔬菜'},{n:'番茄',a:'2个',c:'蔬菜'},{n:'香茅',a:'1根',c:'调料'},{n:'南姜',a:'3片',c:'调料'},{n:'青柠',a:'1个',c:'调料'},{n:'鱼露',a:'1勺',c:'调料'},{n:'辣椒',a:'2个',c:'调料'}], steps:['虾去壳留尾，香茅拍扁切段','锅中加水放香茅南姜煮5分钟','加番茄香菇煮3分钟','放虾煮至变红，关火加鱼露青柠汁辣椒'], tags:['高蛋白','低卡'] },
+  { id:'s04', name:'越南牛肉粉（低脂）', cuisine:'东南亚', mealType:'lunch', calories:350, protein:28, carbs:44, fat:6, cookTime:25, difficulty:'medium', ingredients:[{n:'河粉',a:'150g',c:'主食'},{n:'牛里脊薄片',a:'100g',c:'蛋白'},{n:'豆芽',a:'100g',c:'蔬菜'},{n:'洋葱',a:'1/4个',c:'蔬菜'},{n:'青柠',a:'半个',c:'调料'},{n:'鱼露',a:'1勺',c:'调料'},{n:'九层塔/薄荷',a:'少许',c:'蔬菜'}], steps:['河粉用开水泡软沥出','牛肉片用滚汤烫至变色捞出','碗中放河粉、牛肉、生豆芽','浇入热牛肉汤，配青柠鱼露九层塔'], tags:['均衡'] },
+  { id:'s05', name:'泰式青木瓜沙拉', cuisine:'东南亚', mealType:'any', calories:130, protein:4, carbs:22, fat:4, cookTime:15, difficulty:'easy', ingredients:[{n:'青木瓜',a:'200g',c:'蔬菜'},{n:'小番茄',a:'8个',c:'蔬菜'},{n:'花生',a:'15g',c:'蛋白'},{n:'青柠',a:'1个',c:'调料'},{n:'鱼露',a:'1勺',c:'调料'},{n:'辣椒',a:'1个',c:'调料'},{n:'蒜',a:'1瓣',c:'调料'}], steps:['青木瓜去皮刨丝','小番茄对半切','蒜和辣椒捣碎加鱼露青柠汁调汁','所有材料拌匀撒花生碎'], tags:['低卡','清爽','素食'] },
+  { id:'s06', name:'印尼加多加多', cuisine:'东南亚', mealType:'any', calories:260, protein:14, carbs:28, fat:10, cookTime:20, difficulty:'easy', ingredients:[{n:'豆芽',a:'100g',c:'蔬菜'},{n:'豇豆',a:'100g',c:'蔬菜'},{n:'土豆',a:'1个',c:'蔬菜'},{n:'鸡蛋',a:'2个',c:'蛋白'},{n:'花生酱',a:'1大勺',c:'调料'},{n:'酱油',a:'1小勺',c:'调料'},{n:'青柠汁',a:'少许',c:'调料'}], steps:['土豆煮熟切块，豇豆焯水切段，豆芽焯水','鸡蛋煮熟对半切','花生酱加酱油、青柠汁和水调成酱汁','所有食材摆盘淋酱汁'], tags:['素食','均衡'] },
+  { id:'s07', name:'泰式鸡肉沙拉', cuisine:'东南亚', mealType:'any', calories:240, protein:28, carbs:10, fat:10, cookTime:20, difficulty:'easy', ingredients:[{n:'鸡胸肉',a:'150g',c:'蛋白'},{n:'黄瓜',a:'半根',c:'蔬菜'},{n:'小番茄',a:'8个',c:'蔬菜'},{n:'洋葱',a:'1/4个',c:'蔬菜'},{n:'青柠',a:'1个',c:'调料'},{n:'鱼露',a:'1勺',c:'调料'},{n:'辣椒',a:'1个',c:'调料'},{n:'香菜',a:'少许',c:'调料'}], steps:['鸡胸肉煮熟撕成丝','黄瓜切片，番茄对半，洋葱切丝','鱼露+青柠汁+辣椒碎调汁','所有材料混合淋酱汁撒香菜'], tags:['高蛋白','低脂','清爽'] },
+
+  // ── 🥚 快手早餐 (5) — 不炒，快速，高蛋白 ──
+  { id:'b01', name:'减脂早餐盘', cuisine:'中式', mealType:'breakfast', calories:380, protein:26, carbs:42, fat:12, cookTime:10, difficulty:'easy', ingredients:[{n:'鸡蛋',a:'2个（水煮）',c:'蛋白'},{n:'牛奶',a:'250ml',c:'蛋白'},{n:'香蕉',a:'1根',c:'蔬菜'},{n:'全麦面包',a:'1片',c:'主食'}], steps:['鸡蛋冷水下锅，水开后煮7分钟捞出过凉','牛奶倒入杯中','香蕉剥皮','面包烤30秒或不烤，全部装盘即可'], tags:['早餐','高蛋白','快手'] },
+  { id:'b02', name:'全麦鸡蛋三明治', cuisine:'西式', mealType:'breakfast', calories:340, protein:20, carbs:32, fat:15, cookTime:8, difficulty:'easy', ingredients:[{n:'全麦面包',a:'2片',c:'主食'},{n:'鸡蛋',a:'1个',c:'蛋白'},{n:'生菜',a:'2片',c:'蔬菜'},{n:'番茄',a:'2片',c:'蔬菜'},{n:'黑胡椒',a:'少许',c:'调料'},{n:'盐',a:'少许',c:'调料'}], steps:['平底锅少油煎一个太阳蛋','面包烤1分钟至微脆','面包上依次放生菜、番茄片、煎蛋','撒盐和黑胡椒，盖上另一片面包，对半切开'], tags:['早餐','高蛋白','快手'] },
+  { id:'b03', name:'隔夜燕麦杯', cuisine:'西式', mealType:'breakfast', calories:330, protein:16, carbs:46, fat:10, cookTime:5, difficulty:'easy', ingredients:[{n:'燕麦片',a:'40g',c:'主食'},{n:'牛奶',a:'200ml',c:'蛋白'},{n:'奇亚籽',a:'1小勺',c:'蔬菜'},{n:'蓝莓',a:'50g',c:'蔬菜'},{n:'香蕉',a:'半根',c:'蔬菜'},{n:'蜂蜜',a:'少许',c:'调料'}], steps:['前一晚：燕麦+牛奶+奇亚籽混合放入密封杯','冷藏过夜','早晨取出，放上蓝莓和香蕉片','淋少许蜂蜜即可'], tags:['早餐','快手','高纤维'] },
+  { id:'b04', name:'水煮蛋玉米拼盘', cuisine:'中式', mealType:'breakfast', calories:310, protein:19, carbs:35, fat:10, cookTime:12, difficulty:'easy', ingredients:[{n:'鸡蛋',a:'2个（水煮）',c:'蛋白'},{n:'甜玉米',a:'1根',c:'主食'},{n:'小番茄',a:'8个',c:'蔬菜'},{n:'黄瓜',a:'半根',c:'蔬菜'}], steps:['鸡蛋冷水下锅煮7分钟','玉米同时蒸或煮10分钟','黄瓜切条，小番茄洗净','全部装盘'], tags:['早餐','高蛋白','快手'] },
+  { id:'b05', name:'全麦金枪鱼三明治', cuisine:'西式', mealType:'breakfast', calories:330, protein:27, carbs:28, fat:12, cookTime:5, difficulty:'easy', ingredients:[{n:'全麦面包',a:'2片',c:'主食'},{n:'金枪鱼罐头(水浸)',a:'100g',c:'蛋白'},{n:'生菜',a:'2片',c:'蔬菜'},{n:'黄瓜',a:'半根（切片）',c:'蔬菜'},{n:'黑胡椒',a:'少许',c:'调料'}], steps:['金枪鱼沥水压碎','面包烤1分钟','面包上放生菜、黄瓜片、金枪鱼碎','撒黑胡椒，盖上另一片面包对半切开'], tags:['早餐','高蛋白','快手'] },
+
+  // ── 🍚 带主食的午/晚餐补充 ──
+  { id:'m01', name:'鸡胸肉糙米饭便当', cuisine:'中式', mealType:'lunch', calories:480, protein:38, carbs:52, fat:10, cookTime:25, difficulty:'easy', ingredients:[{n:'鸡胸肉',a:'150g',c:'蛋白'},{n:'糙米饭',a:'150g（熟）',c:'主食'},{n:'西兰花',a:'150g',c:'蔬菜'},{n:'胡萝卜',a:'半根',c:'蔬菜'},{n:'生抽',a:'1勺',c:'调料'},{n:'料酒',a:'1勺',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['糙米提前泡2小时，电饭煲煮熟','鸡胸肉用料酒生抽腌10分钟，平底锅少油煎熟切片','西兰花和胡萝卜焯水','便当盒：糙米饭打底，铺鸡胸和蔬菜'], tags:['午餐','高蛋白','mealprep'] },
+  { id:'m02', name:'牛肉西兰花盖饭', cuisine:'中式', mealType:'lunch', calories:520, protein:35, carbs:55, fat:14, cookTime:20, difficulty:'easy', ingredients:[{n:'牛里脊',a:'120g',c:'蛋白'},{n:'米饭',a:'150g（熟）',c:'主食'},{n:'西兰花',a:'200g',c:'蔬菜'},{n:'生抽',a:'1勺',c:'调料'},{n:'蚝油',a:'1勺',c:'调料'},{n:'蒜',a:'2瓣',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['牛肉逆纹切片，生抽蚝油腌10分钟','西兰花焯水1分钟','锅中少油大火滑炒牛肉至变色','米饭盛碗，铺上牛肉和西兰花'], tags:['午餐','高蛋白'] },
+  { id:'m03', name:'番茄虾仁烩饭', cuisine:'中式', mealType:'lunch', calories:430, protein:32, carbs:50, fat:9, cookTime:20, difficulty:'easy', ingredients:[{n:'虾仁',a:'150g',c:'蛋白'},{n:'米饭',a:'150g（熟）',c:'主食'},{n:'番茄',a:'2个',c:'蔬菜'},{n:'洋葱',a:'1/4个',c:'蔬菜'},{n:'蒜',a:'2瓣',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'油',a:'少许',c:'调料'}], steps:['番茄切块，洋葱切丁，虾仁用料酒腌10分钟','锅中少油炒洋葱和蒜','加番茄炒出汁，加少许水煮2分钟','放入虾仁煮至变红，浇在米饭上'], tags:['午餐','高蛋白'] },
+  { id:'m04', name:'三文鱼牛油果饭', cuisine:'日式', mealType:'lunch', calories:480, protein:28, carbs:42, fat:22, cookTime:15, difficulty:'easy', ingredients:[{n:'三文鱼',a:'120g',c:'蛋白'},{n:'米饭',a:'150g（熟）',c:'主食'},{n:'牛油果',a:'半个',c:'蔬菜'},{n:'酱油',a:'1小勺',c:'调料'},{n:'芥末',a:'少许',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['三文鱼抹盐，平底锅不加油每面煎3分钟','牛油果切片','米饭盛碗，放上三文鱼和牛油果','淋少许酱油和芥末'], tags:['午餐','高蛋白','omega3'] },
+  { id:'d01', name:'番茄菌菇豆腐汤', cuisine:'中式', mealType:'dinner', calories:140, protein:12, carbs:14, fat:4, cookTime:15, difficulty:'easy', ingredients:[{n:'嫩豆腐',a:'200g',c:'蛋白'},{n:'番茄',a:'2个',c:'蔬菜'},{n:'金针菇',a:'100g',c:'蔬菜'},{n:'鸡蛋',a:'1个',c:'蛋白'},{n:'盐',a:'适量',c:'调料'},{n:'葱',a:'少许',c:'调料'}], steps:['番茄切块，豆腐切块，金针菇去根','锅中少许油炒软番茄出汁','加水烧开，放入豆腐和金针菇煮5分钟','淋入蛋液搅成蛋花，加盐葱花'], tags:['晚餐','低卡','高蛋白'] },
+  { id:'d02', name:'鸡丝凉拌荞麦面', cuisine:'中式', mealType:'dinner', calories:330, protein:30, carbs:38, fat:7, cookTime:20, difficulty:'easy', ingredients:[{n:'鸡胸肉',a:'150g',c:'蛋白'},{n:'荞麦面',a:'80g(干)',c:'主食'},{n:'黄瓜',a:'1根',c:'蔬菜'},{n:'胡萝卜',a:'半根',c:'蔬菜'},{n:'生抽',a:'1勺',c:'调料'},{n:'醋',a:'1勺',c:'调料'},{n:'芝麻油',a:'少许',c:'调料'},{n:'蒜',a:'2瓣',c:'调料'}], steps:['鸡胸肉煮熟撕成丝','荞麦面按包装时间煮好过凉水','黄瓜和胡萝卜切丝','面铺底，放鸡丝和蔬菜丝，淋调料汁拌匀'], tags:['晚餐','高蛋白','低脂'] },
+  { id:'d03', name:'虾仁蔬菜沙拉', cuisine:'西式', mealType:'dinner', calories:260, protein:28, carbs:14, fat:11, cookTime:15, difficulty:'easy', ingredients:[{n:'虾仁',a:'150g',c:'蛋白'},{n:'混合生菜',a:'150g',c:'蔬菜'},{n:'小番茄',a:'8个',c:'蔬菜'},{n:'黄瓜',a:'半根',c:'蔬菜'},{n:'橄榄油',a:'1小勺',c:'调料'},{n:'柠檬汁',a:'少许',c:'调料'},{n:'盐',a:'适量',c:'调料'},{n:'黑胡椒',a:'适量',c:'调料'}], steps:['虾仁用少许盐和料酒腌5分钟，沸水烫熟','生菜洗净撕碎，小番茄对半，黄瓜切片','所有蔬菜铺底，放上虾仁','淋橄榄油+柠檬汁+盐+黑胡椒'], tags:['晚餐','高蛋白','低脂','低碳'] },
+  { id:'d04', name:'冬瓜海带虾皮汤', cuisine:'中式', mealType:'dinner', calories:90, protein:10, carbs:8, fat:1, cookTime:20, difficulty:'easy', ingredients:[{n:'冬瓜',a:'300g',c:'蔬菜'},{n:'海带',a:'10g(干)',c:'蔬菜'},{n:'虾皮',a:'10g',c:'蛋白'},{n:'姜',a:'2片',c:'调料'},{n:'盐',a:'适量',c:'调料'}], steps:['冬瓜去皮切片，海带泡发切段','锅中加水放姜片烧开','加入冬瓜和海带煮10分钟','加虾皮再煮2分钟，加盐'], tags:['晚餐','低卡','高纤维'] },
+  { id:'d05', name:'韩式泡菜豆腐锅（晚餐版）', cuisine:'韩式', mealType:'dinner', calories:150, protein:12, carbs:10, fat:6, cookTime:18, difficulty:'easy', ingredients:[{n:'韩式泡菜',a:'80g',c:'蔬菜'},{n:'嫩豆腐',a:'250g',c:'蛋白'},{n:'豆芽',a:'100g',c:'蔬菜'},{n:'葱',a:'少许',c:'调料'}], steps:['泡菜在锅中翻炒1分钟','加水烧开','放入豆腐块和豆芽煮5分钟','撒葱花'], tags:['晚餐','低卡','快手'] }
+];
+
+// ═══════════════════════════════════════════
+// INGREDIENT NORMALIZATION
+// ═══════════════════════════════════════════
+const NORM = {
+  '番茄':'番茄','西红柿':'番茄','番茄罐头':'番茄',
+  '鸡蛋':'鸡蛋','蛋':'鸡蛋',
+  '鸡胸肉':'鸡胸肉','鸡胸':'鸡胸肉','鸡里脊':'鸡胸肉',
+  '豆腐':'豆腐','嫩豆腐':'豆腐','老豆腐':'豆腐','内酯豆腐':'豆腐',
+  '虾仁':'虾仁','虾':'虾仁','大虾':'虾仁',
+  '西兰花':'西兰花','西蓝花':'西兰花',
+  '土豆':'土豆','马铃薯':'土豆',
+  '三文鱼':'三文鱼','鲑鱼':'三文鱼',
+  '牛里脊':'牛肉','牛里脊薄片':'牛肉','牛肉末':'牛肉',
+  '鲈鱼':'鱼','鳕鱼':'鱼','白鱼排':'鱼',
+  '生菜':'生菜','混合生菜':'生菜',
+  '黄瓜':'黄瓜',
+  '茄子':'茄子',
+  '菠菜':'菠菜',
+  '白菜':'白菜','大白菜':'白菜',
+  '洋葱':'洋葱',
+  '胡萝卜':'胡萝卜',
+  '蒜':'蒜','大蒜':'蒜',
+  '姜':'姜',
+  '葱':'葱','大葱':'葱',
+  '青椒':'青椒',
+  '彩椒':'彩椒',
+  '香菇':'香菇','金针菇':'菌菇','菌菇':'菌菇',
+  '菜心':'菜心','上海青':'青菜',
+  '冬瓜':'冬瓜',
+  '山药':'山药',
+  '木耳':'木耳','干木耳':'木耳',
+  '海带':'海带','海带丝':'海带','干海带':'海带',
+  '芹菜':'芹菜',
+  '苦瓜':'苦瓜',
+  '紫菜':'紫菜',
+  '菜花':'菜花',
+  '豆芽':'豆芽',
+  '牛油果':'牛油果',
+  '柠檬':'柠檬',
+  '粉丝':'粉丝','米粉':'米粉',
+  '荞麦面':'面条','意面':'面条',
+  '米饭':'米饭','饭':'米饭',
+  '纳豆':'纳豆',
+  '全麦面包':'面包','吐司':'面包',
+  '南瓜':'南瓜',
+  '希腊酸奶':'酸奶','酸奶':'酸奶',
+  '香蕉':'香蕉',
+  '蓝莓':'蓝莓',
+  '苹果':'苹果',
+  '泡菜':'泡菜','韩式泡菜':'泡菜',
+  '西葫芦':'西葫芦',
+  '鹰嘴豆':'鹰嘴豆','白芸豆':'豆类',
+  '青木瓜':'青木瓜',
+  '花生':'花生',
+  '燕麦片':'燕麦','燕麦':'燕麦',
+  '河粉':'河粉',
+  '牛奶':'牛奶','植物奶':'牛奶',
+  '金枪鱼罐头':'金枪鱼','水浸金枪鱼':'金枪鱼',
+  '奇亚籽':'奇亚籽',
+  '甜玉米':'玉米','玉米':'玉米',
+  '糙米饭':'米饭','糙米':'米饭',
+  '虾皮':'虾皮',
+  '奇亚籽':'奇亚籽',
+};
+
+// Common seasonings ALWAYS available (don't count as missing)
+const COMMON_SEASONINGS = new Set([
+  '盐','酱油','生抽','老抽','醋','料酒','味醂','油','橄榄油','芝麻油',
+  '姜','蒜','葱','大葱','黑胡椒','白胡椒','辣椒','干辣椒','辣椒粉',
+  '糖','蜂蜜','蚝油','鸡精','味精','鱼露','柠檬汁','青柠汁','芥末',
+  '意大利香料','迷迭香','百里香','肉桂粉','香菜','芝麻','木鱼花','海苔',
+  '欧芹','九层塔','薄荷叶','薄荷','白葡萄酒',
+]);
+
+function normalizeIngredient(name) {
+  return NORM[name] || NORM[name.replace(/（.*）|\(.*\)/g,'')] || name;
+}
+
+// ═══════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════
+let state = {
+  fridge: [],           // normalized ingredient names
+  todayMeals: { breakfast: null, lunch: null, dinner: null },
+  favorites: new Set(),
+  shoppingList: [],     // [{name, amount, category, done}]
+  activeTab: 'fridge',
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const raw = localStorage.getItem('mealplanner_state');
+    if (raw) {
+      const saved = JSON.parse(raw);
+      state.fridge = saved.fridge || [];
+      state.todayMeals = saved.todayMeals || { breakfast: null, lunch: null, dinner: null };
+      state.favorites = new Set(saved.favorites || []);
+      state.shoppingList = saved.shoppingList || [];
+    }
+  } catch (_) {}
+}
+function saveState() {
+  const toSave = {
+    fridge: state.fridge,
+    todayMeals: state.todayMeals,
+    favorites: [...state.favorites],
+    shoppingList: state.shoppingList,
+  };
+  localStorage.setItem('mealplanner_state', JSON.stringify(toSave));
+}
+
+// ═══════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════
+function switchTab(name) {
+  state.activeTab = name;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
+  document.getElementById('page-' + name).classList.add('visible');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.tab[data-page="${name}"]`).classList.add('active');
+  if (name === 'recommend') renderRecommend();
+  if (name === 'library') renderLibrary();
+  if (name === 'shopping') renderShopping();
+  if (name === 'fridge') renderFridge();
+}
+
+// ═══════════════════════════════════════════
+// FRIDGE PAGE
+// ═══════════════════════════════════════════
+function addFridgeItem() {
+  const input = document.getElementById('fridgeInput');
+  const raw = input.value.trim();
+  if (!raw) return;
+  const norm = normalizeIngredient(raw);
+  if (!state.fridge.includes(norm)) {
+    state.fridge.push(norm);
+    saveState();
+  }
+  input.value = '';
+  input.focus();
+  renderFridge();
+}
+
+function removeFridgeItem(item) {
+  state.fridge = state.fridge.filter(i => i !== item);
+  saveState();
+  renderFridge();
+}
+
+function clearFridge() {
+  state.fridge = [];
+  saveState();
+  renderFridge();
+  document.getElementById('matchCard').style.display = 'none';
+}
+
+function renderFridge() {
+  const container = document.getElementById('fridgeTags');
+  if (state.fridge.length === 0) {
+    container.innerHTML = '<span style="font-size:12px;color:#bbb;padding:4px 0;">冰箱空空，输入食材开始吧</span>';
+  } else {
+    container.innerHTML = state.fridge.map(i =>
+      `<span class="tag removable">${i}<span class="tag-x" onclick="event.stopPropagation();removeFridgeItem('${i}')">×</span></span>`
+    ).join('');
+  }
+  // Auto-hide match card if fridge empty
+  if (state.fridge.length === 0) {
+    document.getElementById('matchCard').style.display = 'none';
+  }
+}
+
+let lastMatchResults = [];
+
+function matchRecipes() {
+  if (state.fridge.length === 0) return;
+  const fridgeSet = new Set(state.fridge.map(normalizeIngredient));
+
+  lastMatchResults = RECIPES.map(r => {
+    // Count how many recipe ingredients are in fridge (exclude common seasonings)
+    const needed = r.ingredients.filter(ing => !COMMON_SEASONINGS.has(ing.n));
+    const have = needed.filter(ing => {
+      const norm = normalizeIngredient(ing.n);
+      return fridgeSet.has(norm);
+    });
+    const missing = needed.filter(ing => {
+      const norm = normalizeIngredient(ing.n);
+      return !fridgeSet.has(norm);
+    });
+    return {
+      recipe: r,
+      haveCount: have.length,
+      totalNeeded: needed.length,
+      missing: missing,
+      matchRate: needed.length > 0 ? have.length / needed.length : 0,
+    };
+  }).filter(m => m.haveCount > 0)
+    .sort((a, b) => b.matchRate - a.matchRate || b.haveCount - a.haveCount);
+
+  document.getElementById('matchCard').style.display = 'block';
+  document.getElementById('matchCount').textContent = `(${lastMatchResults.length} 道)`;
+  renderMatchFilters();
+  renderMatchList();
+}
+
+function renderMatchFilters() {
+  const cuisines = [...new Set(lastMatchResults.map(m => m.recipe.cuisine))];
+  document.getElementById('matchFilters').innerHTML = cuisines.map(c =>
+    `<span class="tag" data-cuisine="${c}" onclick="filterMatch('${c}', this)">${c}</span>`
+  ).join('');
+}
+
+let matchFilterCuisine = null;
+function filterMatch(cuisine, el) {
+  if (matchFilterCuisine === cuisine) {
+    matchFilterCuisine = null;
+    el.classList.remove('active');
+  } else {
+    document.querySelectorAll('#matchFilters .tag').forEach(t => t.classList.remove('active'));
+    matchFilterCuisine = cuisine;
+    el.classList.add('active');
+  }
+  renderMatchList();
+}
+
+function renderMatchList() {
+  let results = lastMatchResults;
+  if (matchFilterCuisine) {
+    results = results.filter(m => m.recipe.cuisine === matchFilterCuisine);
+  }
+  const list = document.getElementById('matchList');
+  if (results.length === 0) {
+    list.innerHTML = '<div class="empty-hint">没有匹配结果</div>';
+    return;
+  }
+  list.innerHTML = results.slice(0, 30).map(m => {
+    const r = m.recipe;
+    const missingText = m.missing.length > 0
+      ? ` 缺：${m.missing.map(i => i.n).join('、')}`
+      : ' ✓全部食材齐';
+    const badgeText = `${m.haveCount}/${m.totalNeeded}`;
+    return `
+      <li class="match-item" onclick="showRecipe('${r.id}')">
+        <div class="name">${r.name} <span class="match-badge">${badgeText}</span></div>
+        <div class="meta">
+          <span>🔥${r.calories}大卡</span><span>${r.cuisine}</span><span>⏱${r.cookTime}分钟</span>${missingText}
+        </div>
+      </li>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// RECIPE DETAIL MODAL
+// ═══════════════════════════════════════════
+function showRecipe(id) {
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+  document.getElementById('recipeContent').innerHTML = `
+    <h2>${r.name}</h2>
+    <div class="recipe-stats">
+      <span>🔥 ${r.calories} 大卡</span>
+      <span>🥚 蛋白 ${r.protein}g</span>
+      <span>🌾 碳水 ${r.carbs}g</span>
+      <span>🧈 脂肪 ${r.fat}g</span>
+      <span>⏱ ${r.cookTime}分钟</span>
+      <span>📊 ${r.difficulty==='easy'?'简单':r.difficulty==='medium'?'中等':'困难'}</span>
+      <span>🍽 ${r.cuisine}</span>
+    </div>
+    <h4>📝 食材</h4>
+    <div class="ingredient-list">
+      ${r.ingredients.map(i => `<div>• ${i.n} — ${i.a}</div>`).join('')}
+    </div>
+    <h4>👩‍🍳 步骤</h4>
+    <ol class="step-list">
+      ${r.steps.map(s => `<li>${s}</li>`).join('')}
+    </ol>
+  `;
+  document.getElementById('recipeOverlay').classList.add('show');
+}
+
+function closeRecipe() {
+  document.getElementById('recipeOverlay').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════
+// RECOMMEND PAGE — 70kg 减脂女性专项
+// ═══════════════════════════════════════════
+const DAILY_TARGET = { cal: [1500,1600], protein: [120,140], carbs: [150,170], fat: [40,50] };
+const MEAL_TARGET = {
+  breakfast: { cal: [350,420], protein: [25,35], carbs: [35,45] },
+  lunch:     { cal: [550,650], protein: [45,55], carbs: [70,85] },  // 含米饭
+  dinner:    { cal: [280,380], protein: [30,40], carbs: [25,35] },
+};
+const RICE_CAL = 174, RICE_PROTEIN = 4, RICE_CARBS = 38; // 150g熟米饭
+
+function scoreRecipe(r, target) {
+  // Score how well a recipe fits target range (0-1)
+  const calMid = (target.cal[0] + target.cal[1]) / 2;
+  const calDist = Math.abs(r.calories - calMid) / calMid;
+  const calScore = Math.max(0, 1 - calDist);
+  // Prefer higher protein
+  const protScore = Math.min(1, r.protein / target.protein[1]);
+  return calScore * 0.6 + protScore * 0.4;
+}
+
+function generateMeal(mealType, excludeIds = [], targetOverride = null) {
+  const target = targetOverride || MEAL_TARGET[mealType];
+  let pool = RECIPES.filter(r => {
+    if (excludeIds.includes(r.id)) return false;
+    // breakfast: only breakfast-tagged or 'any' quick recipes (not stir-fry mains)
+    if (mealType === 'breakfast') return r.mealType === 'breakfast' || (r.mealType === 'any' && r.cookTime <= 15 && !r.tags.includes('炒'));
+    // lunch: lunch-tagged or 'any' substantial recipes
+    if (mealType === 'lunch') return r.mealType === 'lunch' || r.mealType === 'any';
+    // dinner: dinner-tagged or light 'any' recipes (soups, salads, low cal)
+    if (mealType === 'dinner') return r.mealType === 'dinner' || (r.mealType === 'any' && r.calories <= 280 && r.cookTime <= 20);
+    return false;
+  });
+  if (pool.length === 0) {
+    // Fallback: use any 'any' type
+    pool = RECIPES.filter(r => !excludeIds.includes(r.id) && (r.mealType === 'any' || r.mealType === mealType));
+  }
+  if (pool.length === 0) pool = RECIPES.filter(r => !excludeIds.includes(r.id));
+
+  // Score and pick from top 40%
+  const scored = pool.map(r => ({ r, s: scoreRecipe(r, target) }));
+  scored.sort((a, b) => b.s - a.s);
+  const topN = Math.max(3, Math.ceil(scored.length * 0.4));
+  return scored[Math.floor(Math.random() * topN)].r;
+}
+
+function refreshAll() {
+  let bestCombo = null, bestScore = -Infinity;
+
+  // Try 50 random combos and pick closest to daily targets
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const b = generateMeal('breakfast');
+    const l = generateMeal('lunch', [b.id]);
+    const d = generateMeal('dinner', [b.id, l.id]);
+    if (!b || !l || !d) continue;
+
+    // Lunch includes 150g rice
+    const totalCal = b.calories + l.calories + d.calories + RICE_CAL;
+    const totalProtein = b.protein + l.protein + d.protein + RICE_PROTEIN;
+    const totalCarbs = b.carbs + l.carbs + d.carbs + RICE_CARBS;
+    const totalFat = b.fat + l.fat + d.fat;
+
+    // Score against targets
+    const calMid = (DAILY_TARGET.cal[0] + DAILY_TARGET.cal[1]) / 2;
+    const protMid = (DAILY_TARGET.protein[0] + DAILY_TARGET.protein[1]) / 2;
+    const carbsMid = (DAILY_TARGET.carbs[0] + DAILY_TARGET.carbs[1]) / 2;
+
+    const calScore = 1 - Math.abs(totalCal - calMid) / calMid;
+    const protScore = totalProtein >= DAILY_TARGET.protein[0] ? 1 : totalProtein / DAILY_TARGET.protein[0];
+    const carbsScore = totalCarbs >= DAILY_TARGET.carbs[0] ? 1 : totalCarbs / DAILY_TARGET.carbs[0];
+
+    const comboScore = calScore * 0.4 + protScore * 0.4 + carbsScore * 0.2;
+    if (comboScore > bestScore) {
+      bestScore = comboScore;
+      bestCombo = { breakfast: b, lunch: l, dinner: d };
+    }
+  }
+
+  if (bestCombo) {
+    state.todayMeals = bestCombo;
+    saveState();
+  }
+  renderRecommend();
+  generateShoppingFromToday();
+}
+
+function swapMeal(mealType) {
+  const excludeIds = Object.values(state.todayMeals).filter(m => m).map(m => m.id);
+  const newMeal = generateMeal(mealType, excludeIds);
+  if (newMeal) {
+    state.todayMeals[mealType] = newMeal;
+    saveState();
+    renderRecommend();
+    generateShoppingFromToday();
+  }
+}
+
+function renderRecommend() {
+  if (!state.todayMeals.breakfast && !state.todayMeals.lunch && !state.todayMeals.dinner) {
+    refreshAll();
+    return;
+  }
+
+  const slots = [
+    { type: 'breakfast', icon: '🌅', label: '早餐 · 快手不炒' },
+    { type: 'lunch', icon: '☀️', label: '午餐 · 含150g米饭' },
+    { type: 'dinner', icon: '🌙', label: '晚餐 · 少吃轻盈' },
+  ];
+
+  let totalCal = 0, totalProtein = 0, totalCarbs = 0, totalFat = 0;
+  document.getElementById('mealSlots').innerHTML = slots.map(s => {
+    const meal = state.todayMeals[s.type];
+    if (!meal) {
+      const newOne = generateMeal(s.type, Object.values(state.todayMeals).filter(m=>m).map(m=>m.id));
+      if (newOne) state.todayMeals[s.type] = newOne;
+      saveState();
+      return renderSlot(s, newOne);
+    }
+    totalCal += meal.calories;
+    totalProtein += meal.protein;
+    totalCarbs += meal.carbs;
+    totalFat += meal.fat;
+    return renderSlot(s, meal);
+  }).join('');
+
+  // Add rice for lunch
+  totalCal += RICE_CAL;
+  totalProtein += RICE_PROTEIN;
+  totalCarbs += RICE_CARBS;
+
+  document.getElementById('dailyTotal').innerHTML = `今日总计 <strong>${totalCal}</strong> 大卡 · 蛋白 <strong>${totalProtein}g</strong> · 碳水 <strong>${totalCarbs}g</strong> · 脂肪 <strong>${totalFat}g</strong>`;
+
+  // Macro summary bar
+  const calPct = Math.min(100, Math.round(totalCal / DAILY_TARGET.cal[1] * 100));
+  const protPct = Math.min(100, Math.round(totalProtein / DAILY_TARGET.protein[1] * 100));
+  const carbsPct = Math.min(100, Math.round(totalCarbs / DAILY_TARGET.carbs[1] * 100));
+  document.getElementById('macroSummary').innerHTML = `
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:11px;color:#8aad95;">
+      <span>热量 ${calPct}%</span><span>|</span>
+      <span>蛋白 ${protPct}%</span><span>|</span>
+      <span>碳水 ${carbsPct}%</span><span>|</span>
+      <span>🎯 目标 1500-1600kcal</span>
+    </div>`;
+}
+
+function renderSlot(s, meal) {
+  if (!meal) return '';
+  const extraInfo = s.type === 'lunch'
+    ? '<div class="sub" style="color:#3da06d;">+ 🍚 150g米饭（约174大卡）</div>'
+    : '';
+  return `
+    <div class="meal-slot">
+      <div class="meal-slot-header">
+        <span class="meal-icon">${s.icon}</span>${s.label}
+        <button class="btn-swap" onclick="swapMeal('${s.type}')">🔄 换菜</button>
+      </div>
+      <div class="recipe-card" onclick="showRecipe('${meal.id}')">
+        <div class="info">
+          <div class="name">${meal.name}</div>
+          <div class="sub">${meal.cuisine} · ⏱${meal.cookTime}分钟 · 蛋白${meal.protein}g</div>
+          ${extraInfo}
+        </div>
+        <div class="cal">${meal.calories} kcal</div>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// RECIPE LIBRARY PAGE
+// ═══════════════════════════════════════════
+let libFilters = { cuisine: null, mealType: null, search: '' };
+
+function renderLibrary() {
+  const search = document.getElementById('libSearch').value.trim().toLowerCase();
+  libFilters.search = search;
+
+  // Render filter tags
+  const cuisines = [...new Set(RECIPES.map(r => r.cuisine))];
+  document.getElementById('libFilters').innerHTML = cuisines.map(c =>
+    `<span class="tag ${libFilters.cuisine===c?'active':''}" onclick="libFilterCuisine('${c}')">${c}</span>`
+  ).join('')
+  + '<span style="margin-left:8px;"></span>'
+  + ['早餐','午餐','晚餐'].map(m =>
+    `<span class="tag ${libFilters.mealType===m?'active':''}" onclick="libFilterMeal('${m}')">${m}</span>`
+  ).join('');
+
+  let filtered = RECIPES;
+  if (libFilters.cuisine) filtered = filtered.filter(r => r.cuisine === libFilters.cuisine);
+  if (libFilters.mealType) {
+    filtered = filtered.filter(r => r.mealType === libFilters.mealType || r.mealType === 'any');
+  }
+  if (search) {
+    filtered = filtered.filter(r =>
+      r.name.includes(search) || r.ingredients.some(i => i.n.includes(search)) || r.cuisine.includes(search)
+    );
+  }
+
+  document.getElementById('libList').innerHTML = filtered.map(r => `
+    <li class="recipe-library-item" onclick="showRecipe('${r.id}')">
+      <div>
+        <div class="name">${r.name}</div>
+        <div class="extra">🔥${r.calories} · ${r.cuisine} · ⏱${r.cookTime}min</div>
+      </div>
+      <span class="fav" onclick="event.stopPropagation();toggleFav('${r.id}')">${state.favorites.has(r.id)?'❤️':'🤍'}</span>
+    </li>
+  `).join('');
+}
+
+function libFilterCuisine(c) {
+  libFilters.cuisine = libFilters.cuisine === c ? null : c;
+  renderLibrary();
+}
+function libFilterMeal(m) {
+  libFilters.mealType = libFilters.mealType === m ? null : m;
+  renderLibrary();
+}
+function toggleFav(id) {
+  if (state.favorites.has(id)) state.favorites.delete(id);
+  else state.favorites.add(id);
+  saveState();
+  renderLibrary();
+}
+
+// ═══════════════════════════════════════════
+// SHOPPING LIST PAGE
+// ═══════════════════════════════════════════
+function generateShoppingFromToday() {
+  const manualItems = state.shoppingList.filter(i => i.manual);
+  const needed = new Map();
+
+  Object.values(state.todayMeals).forEach(meal => {
+    if (!meal) return;
+    meal.ingredients.forEach(ing => {
+      if (COMMON_SEASONINGS.has(ing.n)) return;
+      const norm = normalizeIngredient(ing.n);
+      if (state.fridge.map(normalizeIngredient).includes(norm)) return;
+      const key = norm + '|' + (ing.c || '其他');
+      if (!needed.has(key)) needed.set(key, { name: norm, amount: ing.a, category: ing.c });
+    });
+  });
+
+  // Always add rice/brown rice for lunch
+  if (state.todayMeals.lunch) {
+    const riceName = '米饭/糙米饭';
+    const riceKey = riceName + '|主食';
+    if (!needed.has(riceKey)) needed.set(riceKey, { name: riceName, amount: '150g/餐', category: '主食' });
+  }
+
+  const autoItems = [...needed.values()].map(n => ({
+    ...n, done: false, manual: false
+  }));
+
+  state.shoppingList = [...manualItems, ...autoItems];
+  saveState();
+  renderShopping();
+}
+
+function addShopItem() {
+  const nameEl = document.getElementById('shopNameInput');
+  const amtEl = document.getElementById('shopAmtInput');
+  const name = nameEl.value.trim();
+  if (!name) return;
+  state.shoppingList.push({
+    name, amount: amtEl.value.trim() || '适量',
+    category: '其他', done: false, manual: true,
+  });
+  nameEl.value = '';
+  amtEl.value = '';
+  saveState();
+  renderShopping();
+}
+
+function toggleShopItem(idx) {
+  state.shoppingList[idx].done = !state.shoppingList[idx].done;
+  saveState();
+  renderShopping();
+}
+
+function deleteShopItem(idx) {
+  state.shoppingList.splice(idx, 1);
+  saveState();
+  renderShopping();
+}
+
+function clearBought() {
+  state.shoppingList = state.shoppingList.filter(i => !i.done);
+  saveState();
+  renderShopping();
+}
+
+function renderShopping() {
+  const categories = ['蔬菜', '蛋白', '主食', '调料', '其他'];
+  const grouped = {};
+  categories.forEach(c => { grouped[c] = []; });
+
+  state.shoppingList.forEach((item, idx) => {
+    const cat = item.category || '其他';
+    if (!grouped[cat]) grouped[cat] = [];
+    grouped[cat].push({ ...item, idx });
+  });
+
+  document.getElementById('shopList').innerHTML = categories.map(cat => {
+    if (!grouped[cat] || grouped[cat].length === 0) return '';
+    const items = grouped[cat].map(it => `
+      <div class="shop-item ${it.done?'done':''}" onclick="toggleShopItem(${it.idx})">
+        <span class="shop-check">${it.done?'✓':''}</span>
+        <span class="shop-name">${it.name}</span>
+        <span class="shop-amount">${it.amount}</span>
+        <button class="shop-del" onclick="event.stopPropagation();deleteShopItem(${it.idx})">×</button>
+      </div>
+    `).join('');
+    return `<div class="shop-category"><div class="shop-cat-title">${cat}</div>${items}</div>`;
+  }).filter(Boolean).join('') || '<div class="empty-hint">采购清单为空，生成今日推荐后自动填充</div>';
+}
+
+function renderShoppingIfActive() {
+  if (state.activeTab === 'shopping') renderShopping();
+}
+
+// ═══════════════════════════════════════════
+// PWA REGISTRATION
+// ═══════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+function init() {
+  loadState();
+  renderFridge();
+  switchTab('fridge');
+}
+
+init();
+</script>
+
+</body>
+</html>
